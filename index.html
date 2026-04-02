@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>うれしいこと日記 ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #fdf6ec;
+      --warm-white: #fffaf4;
+      --blush: #f5c6b0;
+      --rose: #e8876a;
+      --deep-rose: #c45d44;
+      --sage: #8aab96;
+      --sage-light: #c4dac9;
+      --ink: #2d2420;
+      --ink-light: #6b5651;
+      --gold: #d4a843;
+      --gold-light: #f0d080;
+      --shadow: rgba(45, 36, 32, 0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 10% 20%, rgba(245,198,176,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 90% 80%, rgba(138,171,150,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(212,168,67,0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* Header */
+    header { text-align: center; margin-bottom: 48px; }
+    .header-icon {
+      font-size: 2.8rem; display: block; margin-bottom: 12px;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+    h1 { font-size: 2rem; font-weight: 700; letter-spacing: 0.05em; line-height: 1.3; }
+    .subtitle { font-size: 0.85rem; color: var(--ink-light); margin-top: 8px; letter-spacing: 0.08em; }
+
+    /* Cards */
+    .card {
+      background: var(--warm-white);
+      border-radius: 20px; padding: 28px; margin-bottom: 24px;
+      box-shadow: 0 4px 24px var(--shadow), 0 1px 4px var(--shadow);
+      border: 1.5px solid rgba(255,255,255,0.8);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--shadow); }
+    .card-label {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em;
+      color: var(--rose); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Input */
+    #today-date { font-size: 0.8rem; color: var(--ink-light); margin-bottom: 12px; }
+    textarea {
+      width: 100%;
+      border: 2px solid var(--sage-light); border-radius: 14px;
+      padding: 14px 16px;
+      font-family: 'Zen Maru Gothic', sans-serif; font-size: 0.95rem;
+      color: var(--ink); background: var(--cream);
+      resize: none; height: 100px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s; line-height: 1.7;
+    }
+    textarea:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(232,135,106,0.15); }
+    textarea::placeholder { color: #c0aca8; }
+    .char-count { text-align: right; font-size: 0.75rem; color: var(--ink-light); margin-top: 6px; }
+
+    /* Image upload area */
+    .image-upload-area {
+      margin-top: 14px;
+      border: 2px dashed var(--sage-light);
+      border-radius: 14px; padding: 20px;
+      text-align: center; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+    }
+    .image-upload-area:hover,
+    .image-upload-area.dragover {
+      border-color: var(--rose);
+      background: rgba(232,135,106,0.04);
+    }
+    .image-upload-area input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-hint { font-size: 0.82rem; color: var(--ink-light); line-height: 1.7; pointer-events: none; }
+    .upload-hint .upload-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+
+    .img-preview-wrap { position: relative; display: inline-block; margin-top: 4px; }
+    .img-preview-wrap img {
+      max-width: 100%; max-height: 200px; border-radius: 10px;
+      box-shadow: 0 3px 12px var(--shadow); display: block;
+    }
+    .btn-remove-img {
+      position: absolute; top: -8px; right: -8px;
+      background: var(--rose); color: white; border: none; border-radius: 50%;
+      width: 24px; height: 24px; font-size: 0.75rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2); transition: background 0.2s;
+    }
+    .btn-remove-img:hover { background: var(--deep-rose); }
+
+    .img-size-hint {
+      font-size: 0.72rem; color: var(--ink-light); margin-top: 8px;
+      padding: 6px 10px; background: rgba(212,168,67,0.1);
+      border-radius: 8px; display: none;
+    }
+    .img-size-hint.show { display: block; }
+
+    /* Save button */
+    .btn-save {
+      margin-top: 14px; width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+      color: white; border: none; border-radius: 14px;
+      font-family: 'Zen Maru Gothic', sans-serif; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; letter-spacing: 0.08em;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(196,93,68,0.3);
+    }
+    .btn-save:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(196,93,68,0.4); }
+    .btn-save:active { transform: scale(0.98); }
+
+    /* Notification */
+    .notif-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .time-input-wrap { display: flex; align-items: center; gap: 8px; flex: 1; }
+    input[type="time"] {
+      border: 2px solid var(--sage-light); border-radius: 10px; padding: 9px 12px;
+      font-family: 'Zen Maru Gothic', sans-serif; font-size: 1rem;
+      color: var(--ink); background: var(--cream); outline: none;
+      transition: border-color 0.2s; cursor: pointer;
+    }
+    input[type="time"]:focus { border-color: var(--sage); }
+    .btn-notif {
+      padding: 10px 18px; border: none; border-radius: 10px;
+      font-family: 'Zen Maru Gothic', sans-serif; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em;
+    }
+    .btn-notif.start { background: var(--sage); color: white; box-shadow: 0 3px 12px rgba(138,171,150,0.35); }
+    .btn-notif.start:hover { background: #7a9b86; transform: translateY(-1px); }
+    .btn-notif.stop { background: #eee; color: var(--ink-light); }
+    .btn-notif.stop:hover { background: #e0e0e0; }
+    .notif-status { font-size: 0.8rem; margin-top: 12px; padding: 10px 14px; border-radius: 10px; display: none; }
+    .notif-status.active { display: block; background: rgba(138,171,150,0.18); color: #4a7a5a; }
+    .notif-status.denied { display: block; background: rgba(232,135,106,0.12); color: var(--deep-rose); }
+
+    /* Stats */
+    .stats-bar { display: flex; gap: 16px; margin-bottom: 24px; }
+    .stat-box {
+      flex: 1; background: var(--warm-white); border-radius: 16px; padding: 18px 16px;
+      text-align: center; box-shadow: 0 2px 12px var(--shadow); border: 1.5px solid rgba(255,255,255,0.8);
+    }
+    .stat-num { font-size: 2rem; font-weight: 700; color: var(--rose); line-height: 1; }
+    .stat-label { font-size: 0.72rem; color: var(--ink-light); margin-top: 4px; letter-spacing: 0.08em; }
+
+    /* Entry list */
+    .entries-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .btn-random {
+      padding: 7px 14px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--ink); border: none; border-radius: 10px;
+      font-family: 'Zen Maru Gothic', sans-serif; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em;
+    }
+    .btn-random:hover { transform: scale(1.04); }
+
+    .random-display {
+      background: linear-gradient(135deg, rgba(212,168,67,0.08), rgba(240,208,128,0.15));
+      border: 2px dashed var(--gold); border-radius: 14px; padding: 16px 18px;
+      margin-bottom: 16px; font-size: 0.92rem; line-height: 1.7;
+      display: none; animation: fadeSlide 0.4s ease;
+    }
+    .random-display.show { display: block; }
+    .random-display .rand-date { font-size: 0.72rem; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+    .random-display img {
+      max-width: 100%; max-height: 200px; border-radius: 10px;
+      margin-top: 10px; display: block; box-shadow: 0 3px 12px var(--shadow);
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .random-display img:hover { transform: scale(1.01); }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .entry-list { display: flex; flex-direction: column; gap: 10px; }
+    .entry-item {
+      background: var(--cream); border-radius: 12px; padding: 14px 16px;
+      border-left: 4px solid var(--blush);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      animation: fadeSlide 0.3s ease; transition: border-color 0.2s;
+    }
+    .entry-item:hover { border-left-color: var(--rose); }
+    .entry-content { flex: 1; min-width: 0; }
+    .entry-date { font-size: 0.7rem; color: var(--gold); font-weight: 700; letter-spacing: 0.06em; }
+    .entry-text { font-size: 0.88rem; line-height: 1.65; color: var(--ink); margin-top: 3px; }
+
+    .entry-thumb {
+      margin-top: 10px; cursor: pointer;
+      display: inline-block; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 2px 8px var(--shadow); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .entry-thumb:hover { transform: scale(1.03); box-shadow: 0 4px 14px var(--shadow); }
+    .entry-thumb img { width: 120px; height: 80px; object-fit: cover; display: block; }
+
+    .btn-delete {
+      background: none; border: none; color: #ccc; font-size: 1rem;
+      cursor: pointer; padding: 2px 4px; transition: color 0.2s; flex-shrink: 0;
+    }
+    .btn-delete:hover { color: var(--rose); }
+
+    .empty-state {
+      text-align: center; padding: 32px 20px; color: var(--ink-light);
+      font-size: 0.88rem; line-height: 1.8;
+    }
+    .empty-state .emoji { font-size: 2.4rem; display: block; margin-bottom: 10px; }
+
+    /* Lightbox */
+    #lightbox {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(45,36,32,0.88); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+    }
+    #lightbox.open { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    #lightbox img {
+      max-width: 92vw; max-height: 88vh; border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    #lightbox-close {
+      position: absolute; top: 20px; right: 24px;
+      background: rgba(255,255,255,0.15); color: white; border: none;
+      border-radius: 50%; width: 40px; height: 40px; font-size: 1.2rem;
+      cursor: pointer; transition: background 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #lightbox-close:hover { background: rgba(255,255,255,0.3); }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink); color: white; padding: 12px 22px;
+      border-radius: 100px; font-size: 0.85rem; font-weight: 500;
+      letter-spacing: 0.04em; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+      opacity: 0; z-index: 999; white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--blush); border-radius: 3px; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <span class="header-icon">🌸</span>
+    <h1>うれしいこと日記</h1>
+    <p class="subtitle">毎日の小さな幸せを、ここに積み重ねよう</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-num" id="total-count">0</div>
+      <div class="stat-label">記録した数</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="streak-count">0</div>
+      <div class="stat-label">連続日数 🔥</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="month-count">0</div>
+      <div class="stat-label">今月の記録</div>
+    </div>
+  </div>
+
+  <!-- 入力フォーム -->
+  <div class="card">
+    <div class="card-label">✏️ 今日のうれしいこと</div>
+    <div id="today-date"></div>
+    <textarea id="entry-input"
+      placeholder="今日どんな嬉しいことがありましたか？&#10;（例：コーヒーが美味しかった、空がきれいだった…）"
+      maxlength="200"></textarea>
+    <div class="char-count"><span id="char-num">0</span> / 200</div>
+
+    <!-- 画像アップロード -->
+    <div class="image-upload-area" id="upload-area">
+      <input type="file" id="img-input" accept="image/*">
+      <div class="upload-hint" id="upload-hint">
+        <span class="upload-icon">📷</span>
+        写真を追加する（任意）<br>
+        <span style="font-size:0.75rem">クリックまたはドラッグ＆ドロップ</span>
+      </div>
+      <div class="img-preview-wrap" id="img-preview-wrap" style="display:none">
+        <img id="img-preview" src="" alt="プレビュー">
+        <button class="btn-remove-img" id="btn-remove-img" title="画像を削除">✕</button>
+      </div>
+    </div>
+    <div class="img-size-hint" id="img-size-hint">💡 画像を自動で圧縮しました</div>
+
+    <button class="btn-save" onclick="saveEntry()">✨ 保存する</button>
+  </div>
+
+  <!-- 通知設定 -->
+  <div class="card">
+    <div class="card-label">🔔 通知設定</div>
+    <div class="notif-row">
+      <div class="time-input-wrap">
+        <span style="font-size:0.85rem;color:var(--ink-light)">毎日</span>
+        <input type="time" id="notif-time" value="20:00">
+        <span style="font-size:0.85rem;color:var(--ink-light)">に通知</span>
+      </div>
+      <button class="btn-notif start" id="btn-notif-start" onclick="startNotification()">通知をON</button>
+      <button class="btn-notif stop"  id="btn-notif-stop"  onclick="stopNotification()" style="display:none">停止</button>
+    </div>
+    <div class="notif-status" id="notif-status"></div>
+  </div>
+
+  <!-- 過去の記録 -->
+  <div class="card">
+    <div class="entries-header">
+      <div class="card-label" style="margin-bottom:0">📚 過去の記録</div>
+      <button class="btn-random" onclick="showRandom()">🎲 ランダム表示</button>
+    </div>
+
+    <div class="random-display" id="random-display">
+      <div class="rand-date" id="random-date"></div>
+      <div id="random-text"></div>
+      <img id="random-img" src="" alt="" style="display:none">
+    </div>
+
+    <div class="entry-list" id="entry-list"></div>
+  </div>
+
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="拡大画像">
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'happy_entries';
+const NOTIF_KEY   = 'happy_notif';
+const MAX_IMG_PX  = 1200;
+const IMG_QUALITY = 0.82;
+
+let entries = [];
+let notifIntervalId = null;
+let pendingImageData = null;
+
+// ── Init ──
+function init() {
+  const now = new Date();
+  document.getElementById('today-date').textContent =
+    `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（${['日','月','火','水','木','金','土'][now.getDay()]}）`;
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+  entries = saved ? JSON.parse(saved) : [];
+
+  const notifSetting = localStorage.getItem(NOTIF_KEY);
+  if (notifSetting) {
+    const { time } = JSON.parse(notifSetting);
+    document.getElementById('notif-time').value = time;
+    scheduleNotification(time, false);
+  }
+
+  setupImageUpload();
+  renderAll();
+}
+
+document.getElementById('entry-input').addEventListener('input', function() {
+  document.getElementById('char-num').textContent = this.value.length;
+});
+
+// ── 画像アップロード設定 ──
+function setupImageUpload() {
+  const area  = document.getElementById('upload-area');
+  const input = document.getElementById('img-input');
+
+  input.addEventListener('change', e => {
+    if (e.target.files[0]) handleImageFile(e.target.files[0]);
+  });
+
+  area.addEventListener('dragover', e => { e.preventDefault(); area.classList.add('dragover'); });
+  area.addEventListener('dragleave', () => area.classList.remove('dragover'));
+  area.addEventListener('drop', e => {
+    e.preventDefault(); area.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) handleImageFile(file);
+    else showToast('🖼️ 画像ファイルを選んでね');
+  });
+
+  document.getElementById('btn-remove-img').addEventListener('click', e => {
+    e.stopPropagation();
+    clearImagePreview();
+  });
+
+  // lightbox の画像クリック
+  document.getElementById('random-img').addEventListener('click', function() {
+    if (this.src) openLightbox(this.src);
+  });
+}
+
+// ── 画像ファイル処理 ──
+function handleImageFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const original = ev.target.result;
+    compressImage(original, compressed => {
+      pendingImageData = compressed;
+      showImagePreview(compressed);
+      const wasCompressed = compressed.length < original.length * 0.95;
+      document.getElementById('img-size-hint').classList.toggle('show', wasCompressed);
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Canvas 圧縮 ──
+function compressImage(base64, callback) {
+  const img = new Image();
+  img.onload = () => {
+    let { width, height } = img;
+    if (width > MAX_IMG_PX || height > MAX_IMG_PX) {
+      if (width >= height) { height = Math.round(height * MAX_IMG_PX / width); width = MAX_IMG_PX; }
+      else                  { width  = Math.round(width  * MAX_IMG_PX / height); height = MAX_IMG_PX; }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+    callback(canvas.toDataURL('image/jpeg', IMG_QUALITY));
+  };
+  img.src = base64;
+}
+
+function showImagePreview(base64) {
+  document.getElementById('upload-hint').style.display = 'none';
+  document.getElementById('img-preview').src = base64;
+  document.getElementById('img-preview-wrap').style.display = 'inline-block';
+}
+
+function clearImagePreview() {
+  pendingImageData = null;
+  document.getElementById('img-input').value = '';
+  document.getElementById('img-preview').src = '';
+  document.getElementById('img-preview-wrap').style.display = 'none';
+  document.getElementById('upload-hint').style.display = 'block';
+  document.getElementById('img-size-hint').classList.remove('show');
+}
+
+// ── 保存 ──
+function saveEntry() {
+  const text = document.getElementById('entry-input').value.trim();
+  if (!text) { showToast('📝 何か入力してね！'); return; }
+
+  const today = getTodayStr();
+  if (entries.find(e => e.date === today)) { showToast('🌸 今日はもう記録済みだよ！'); return; }
+
+  const entry = { date: today, text, id: Date.now(), image: pendingImageData || null };
+  entries.unshift(entry);
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  } catch (e) {
+    // 容量超過 → 画像なしで再挑戦
+    entries[0].image = null;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      showToast('⚠️ 容量不足のため画像は保存できませんでした');
+    } catch {
+      entries.shift();
+      showToast('❌ 保存できませんでした（空き容量不足）');
+      return;
+    }
+  }
+
+  document.getElementById('entry-input').value = '';
+  document.getElementById('char-num').textContent = '0';
+  clearImagePreview();
+  renderAll();
+  showToast('✨ 保存したよ！今日もよかったね');
+}
+
+// ── 削除 ──
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  renderAll();
+  showToast('🗑️ 削除しました');
+}
+
+// ── ランダム表示 ──
+function showRandom() {
+  if (entries.length === 0) { showToast('🌱 まだ記録がないよ！'); return; }
+  const e = entries[Math.floor(Math.random() * entries.length)];
+  document.getElementById('random-date').textContent = formatDate(e.date);
+  document.getElementById('random-text').textContent = e.text;
+  const rImg = document.getElementById('random-img');
+  if (e.image) { rImg.src = e.image; rImg.style.display = 'block'; }
+  else          { rImg.style.display = 'none'; }
+  const el = document.getElementById('random-display');
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+
+// ── Lightbox ──
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+document.getElementById('lightbox').addEventListener('click', e => {
+  if (e.target === document.getElementById('lightbox')) closeLightbox();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// ── 通知 ──
+function startNotification() {
+  if (!('Notification' in window)) { showNotifStatus('❌ このブラウザは通知に対応していません', 'denied'); return; }
+  const time = document.getElementById('notif-time').value;
+  if (!time) { showToast('⏰ 時刻を設定してね！'); return; }
+  if (Notification.permission === 'granted') {
+    scheduleNotification(time, true);
+  } else if (Notification.permission === 'denied') {
+    showNotifStatus('🚫 通知がブロックされています。ブラウザの設定から許可してください', 'denied');
+  } else {
+    Notification.requestPermission().then(perm => {
+      if (perm === 'granted') scheduleNotification(time, true);
+      else showNotifStatus('🚫 通知が許可されませんでした', 'denied');
+    });
+  }
+}
+
+function scheduleNotification(time, save) {
+  if (notifIntervalId) clearInterval(notifIntervalId);
+  if (save) localStorage.setItem(NOTIF_KEY, JSON.stringify({ time }));
+  const [hh, mm] = time.split(':').map(Number);
+  notifIntervalId = setInterval(() => {
+    const now = new Date();
+    if (now.getHours() === hh && now.getMinutes() === mm) fireNotification();
+  }, 10000);
+  showNotifStatus(`✅ 毎日 ${time} に通知をお届けします`, 'active');
+  document.getElementById('btn-notif-start').style.display = 'none';
+  document.getElementById('btn-notif-stop').style.display = 'inline-block';
+}
+
+function fireNotification() {
+  if (entries.length === 0) return;
+  const e = entries[Math.floor(Math.random() * entries.length)];
+  new Notification('🌸 あの日のうれしいこと', {
+    body: `${formatDate(e.date)}\n「${e.text}」`,
+    icon: e.image || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🌸</text></svg>'
+  });
+}
+
+function stopNotification() {
+  if (notifIntervalId) { clearInterval(notifIntervalId); notifIntervalId = null; }
+  localStorage.removeItem(NOTIF_KEY);
+  document.getElementById('btn-notif-start').style.display = 'inline-block';
+  document.getElementById('btn-notif-stop').style.display = 'none';
+  document.getElementById('notif-status').className = 'notif-status';
+  document.getElementById('notif-status').textContent = '';
+  showToast('🔕 通知を停止しました');
+}
+
+// ── レンダリング ──
+function renderAll() { renderStats(); renderList(); }
+
+function renderStats() {
+  document.getElementById('total-count').textContent = entries.length;
+  document.getElementById('streak-count').textContent = calcStreak();
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  document.getElementById('month-count').textContent =
+    entries.filter(e => e.date.startsWith(thisMonth)).length;
+}
+
+function calcStreak() {
+  if (entries.length === 0) return 0;
+  const dates = entries.map(e => e.date).sort().reverse();
+  let streak = 0, cur = new Date(getTodayStr());
+  for (const d of dates) {
+    if (d === toDateStr(cur)) { streak++; cur.setDate(cur.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+function renderList() {
+  const list = document.getElementById('entry-list');
+  if (entries.length === 0) {
+    list.innerHTML = `<div class="empty-state"><span class="emoji">🌱</span>まだ記録がありません<br>今日の嬉しいことを書いてみよう！</div>`;
+    return;
+  }
+  list.innerHTML = entries.map(e => `
+    <div class="entry-item">
+      <div class="entry-content">
+        <div class="entry-date">${formatDate(e.date)}</div>
+        <div class="entry-text">${escHtml(e.text)}</div>
+        ${e.image ? `
+          <div class="entry-thumb" onclick="openLightbox('${escAttr(e.image)}')">
+            <img src="${escAttr(e.image)}" alt="${escHtml(e.date)}の写真" loading="lazy">
+          </div>` : ''}
+      </div>
+      <button class="btn-delete" onclick="deleteEntry(${e.id})" title="削除">✕</button>
+    </div>
+  `).join('');
+}
+
+// ── Utilities ──
+function getTodayStr() { return toDateStr(new Date()); }
+function toDateStr(d)  {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function formatDate(str) {
+  const [y, m, d] = str.split('-');
+  const wd = ['日','月','火','水','木','金','土'][new Date(str).getDay()];
+  return `${y}年${parseInt(m)}月${parseInt(d)}日（${wd}）`;
+}
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s) { return String(s).replace(/"/g,'&quot;'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+function showNotifStatus(msg, type) {
+  const el = document.getElementById('notif-status');
+  el.textContent = msg; el.className = `notif-status ${type}`;
+}
+
+init();
+</script>
+</body>
+</html>
